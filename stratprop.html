@@ -1,0 +1,1426 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StratProp - Strategic Property Analysis</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700;900&family=Lora:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --primary-dark: #1a1410;
+  --primary-navy: #1e3a3a;
+  --secondary-dark: #2d2420;
+  --gold: #d4a574;
+  --gold-light: #e8c5a0;
+  --gold-dark: #b8935e;
+  --cream: #f5f1ed;
+  --cream-light: #faf8f5;
+  --text-dark: #3e3935;
+  --text-light: #6b6560;
+}
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Lora', serif;
+  background: linear-gradient(135deg, var(--cream-light) 0%, var(--cream) 100%);
+  color: var(--text-dark);
+  line-height: 1.6;
+}
+.app-container { display: flex; flex-direction: column; min-height: 100vh; }
+.header {
+  background: linear-gradient(135deg, var(--primary-navy) 0%, var(--secondary-dark) 100%);
+  padding: 32px 48px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 24px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  border-bottom: 2px solid var(--gold);
+  box-shadow: 0 10px 30px rgba(26, 20, 16, 0.3);
+}
+.header-left { display: flex; align-items: flex-start; gap: 24px; flex: 1; }
+.logo-section { flex: 0 0 auto; }
+.logo { font-family: 'Playfair Display', serif; font-size: 32px; font-weight: 700; color: var(--cream); }
+.logo-accent { color: var(--gold); }
+.selected-prop {
+  background: linear-gradient(135deg, rgba(212, 165, 116, 0.15) 0%, rgba(212, 165, 116, 0.08) 100%);
+  padding: 16px 20px;
+  border-radius: 8px;
+  border: 2px solid var(--gold);
+  flex: 1;
+  min-width: 300px;
+  min-height: 80px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.selected-prop-hidden { display: none; }
+.selected-prop h3 {
+  font-size: 11px;
+  color: var(--gold);
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  margin-bottom: 12px;
+  font-weight: 700;
+}
+.selected-prop-address {
+  font-size: 18px;
+  color: var(--cream);
+  font-family: 'Playfair Display', serif;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+.selected-prop-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+  gap: 12px;
+}
+.selected-prop-item {
+  background: rgba(255, 255, 255, 0.08);
+  padding: 8px 10px;
+  border-radius: 4px;
+  border-left: 3px solid var(--gold);
+}
+.selected-prop-item-label {
+  font-size: 9px;
+  text-transform: uppercase;
+  color: var(--gold);
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  margin-bottom: 4px;
+}
+.selected-prop-item-value {
+  font-size: 13px;
+  color: var(--cream);
+  font-family: 'Playfair Display', serif;
+  font-weight: 600;
+}
+.header-right { display: flex; gap: 12px; flex: 0 0 auto; }
+.btn-header {
+  padding: 12px 20px;
+  border: 2px solid var(--gold);
+  background: transparent;
+  color: var(--gold);
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  font-family: 'Lora', serif;
+  transition: all 0.3s;
+  white-space: nowrap;
+}
+.btn-header:hover {
+  background: var(--gold);
+  color: var(--primary-navy);
+}
+.btn-header.primary {
+  background: var(--gold);
+  color: var(--primary-navy);
+}
+.section {
+  background: linear-gradient(135deg, var(--cream-light) 0%, #fbfaf7 100%);
+  border: 2px solid var(--gold);
+  border-radius: 8px;
+  padding: 28px;
+  margin: 48px auto;
+  max-width: 1600px;
+  width: calc(100% - 96px);
+}
+.section-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--primary-navy);
+  margin-bottom: 20px;
+}
+.section-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 15px;
+}
+.form-group { display: flex; flex-direction: column; gap: 8px; }
+.form-label {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text-dark);
+  font-weight: 600;
+}
+.form-control {
+  padding: 12px 16px;
+  border: 1px solid var(--gold);
+  border-radius: 4px;
+  font-family: 'Lora', serif;
+  font-size: 13px;
+  background: white;
+  color: var(--text-dark);
+  cursor: pointer;
+}
+.form-control:focus { outline: none; border-color: var(--gold-light); box-shadow: 0 0 0 3px rgba(212, 165, 116, 0.15); }
+.mls-section {
+  background: linear-gradient(135deg, var(--cream-light) 0%, #fbfaf7 100%);
+  border: 2px solid var(--gold);
+  border-radius: 8px;
+  padding: 28px;
+  margin: 48px auto;
+  max-width: 1600px;
+  width: calc(100% - 96px);
+}
+.mls-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--primary-navy);
+  margin-bottom: 20px;
+}
+.mls-top {
+  display: flex;
+  gap: 15px;
+  margin-bottom: 20px;
+  align-items: flex-end;
+}
+.mls-upload { flex: 0 0 auto; }
+.mls-upload-label {
+  display: block;
+  color: var(--gold);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  text-transform: uppercase;
+  background: linear-gradient(135deg, var(--gold) 0%, var(--gold-dark) 100%);
+  color: var(--primary-navy);
+  border: none;
+  border-radius: 4px;
+  padding: 12px 20px;
+  transition: all 0.3s;
+}
+.mls-upload-label:hover {
+  background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold) 100%);
+}
+.mls-upload-label input { display: none; }
+.mls-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.filter-input {
+  padding: 10px 14px;
+  border: 1px solid var(--gold);
+  border-radius: 4px;
+  font-family: 'Lora', serif;
+  font-size: 12px;
+  background: white;
+}
+.filter-input:focus { outline: none; border-color: var(--gold-light); }
+.mls-results {
+  background: white;
+  border: 1px solid var(--gold);
+  border-radius: 8px;
+  max-height: 500px;
+  overflow-y: auto;
+}
+.mls-empty {
+  padding: 40px;
+  text-align: center;
+  color: var(--text-light);
+  font-size: 14px;
+}
+.mls-item {
+  padding: 16px;
+  border-bottom: 1px solid #e8e3de;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.mls-item:hover {
+  background: linear-gradient(135deg, rgba(212, 165, 116, 0.08) 0%, rgba(74, 124, 124, 0.03) 100%);
+}
+.mls-item.selected {
+  background: linear-gradient(135deg, rgba(212, 165, 116, 0.2) 0%, rgba(212, 165, 116, 0.1) 100%);
+  border-left: 4px solid var(--gold);
+}
+.mls-item-left { flex: 1; }
+.mls-item-address {
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--primary-navy);
+  margin-bottom: 6px;
+  font-family: 'Playfair Display', serif;
+}
+.mls-item-details {
+  display: flex;
+  gap: 16px;
+  font-size: 11px;
+  color: var(--text-light);
+}
+.mls-item-right {
+  text-align: right;
+  flex: 0 0 auto;
+  min-width: 100px;
+}
+.mls-item-price {
+  font-weight: 700;
+  color: var(--gold-dark);
+  font-size: 14px;
+  font-family: 'Playfair Display', serif;
+  margin-bottom: 4px;
+}
+.mls-item-type {
+  font-size: 11px;
+  color: var(--text-light);
+}
+
+/* COMPS SECTION */
+.comps-section {
+  background: linear-gradient(135deg, var(--cream-light) 0%, #fbfaf7 100%);
+  border: 2px solid var(--gold);
+  border-radius: 8px;
+  padding: 28px;
+  margin: 48px auto;
+  max-width: 1600px;
+  width: calc(100% - 96px);
+}
+.comps-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--primary-navy);
+  margin-bottom: 12px;
+}
+.comps-subtitle {
+  font-size: 12px;
+  color: var(--text-light);
+  margin-bottom: 20px;
+}
+.comps-message {
+  background: rgba(212, 165, 116, 0.1);
+  border: 1px solid var(--gold);
+  padding: 20px;
+  border-radius: 4px;
+  text-align: center;
+  color: var(--text-light);
+  margin-bottom: 20px;
+}
+.comps-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 20px;
+}
+.comp-card {
+  background: white;
+  border: 2px solid var(--gold);
+  border-radius: 8px;
+  padding: 20px;
+  transition: all 0.3s;
+}
+.comp-card:hover {
+  box-shadow: 0 10px 30px rgba(212, 165, 116, 0.2);
+  transform: translateY(-4px);
+}
+.comp-card.selected-comp {
+  background: linear-gradient(135deg, rgba(212, 165, 116, 0.1) 0%, rgba(212, 165, 116, 0.05) 100%);
+  border-color: var(--gold-dark);
+}
+.comp-address {
+  font-family: 'Playfair Display', serif;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--primary-navy);
+  margin-bottom: 12px;
+}
+.comp-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid #e8e3de;
+  font-size: 12px;
+}
+.comp-row:last-child {
+  border-bottom: none;
+}
+.comp-label {
+  font-weight: 600;
+  color: var(--text-dark);
+}
+.comp-value {
+  color: var(--gold-dark);
+  font-weight: 600;
+}
+.comp-price {
+  font-size: 16px;
+  font-family: 'Playfair Display', serif;
+  color: var(--gold-dark);
+  font-weight: 700;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 2px solid var(--gold);
+}
+.market-summary {
+  background: linear-gradient(135deg, rgba(212, 165, 116, 0.08) 0%, rgba(74, 124, 124, 0.05) 100%);
+  border: 1px solid var(--gold);
+  border-radius: 8px;
+  padding: 20px;
+  margin-top: 20px;
+}
+.summary-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--primary-navy);
+  margin-bottom: 12px;
+}
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 15px;
+}
+.summary-item {
+  background: white;
+  padding: 12px;
+  border-radius: 4px;
+  border-left: 3px solid var(--gold);
+}
+.summary-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  color: var(--gold);
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.summary-value {
+  font-size: 16px;
+  font-family: 'Playfair Display', serif;
+  font-weight: 700;
+  color: var(--primary-navy);
+}
+
+.main-content {
+  flex: 1;
+  padding: 48px;
+  max-width: 1600px;
+  margin: 0 auto;
+  width: 100%;
+}
+.canvas-header { text-align: center; margin-bottom: 48px; }
+.canvas-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 48px;
+  font-weight: 700;
+  color: var(--primary-navy);
+  margin-bottom: 12px;
+}
+.canvas-subtitle {
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: var(--gold);
+  font-weight: 600;
+}
+.canvas {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 20px;
+  margin-bottom: 40px;
+}
+.canvas-section {
+  background: linear-gradient(135deg, var(--cream-light) 0%, #fbfaf7 100%);
+  border: 2px solid var(--gold);
+  border-radius: 8px;
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  min-height: 420px;
+  transition: all 0.4s;
+}
+.canvas-section:hover {
+  border-color: var(--gold-light);
+  box-shadow: 0 20px 40px rgba(212, 165, 116, 0.15);
+  transform: translateY(-4px);
+}
+.section-icon { font-size: 28px; margin-bottom: 12px; }
+.section-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 14px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--primary-navy);
+  margin-bottom: 16px;
+}
+.section-content { flex: 1; display: flex; flex-direction: column; margin-bottom: 12px; }
+.ai-btn {
+  padding: 12px 16px;
+  background: linear-gradient(135deg, var(--gold) 0%, var(--gold-dark) 100%);
+  color: var(--primary-navy);
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+  width: 100%;
+  font-family: 'Lora', serif;
+  transition: all 0.3s;
+}
+.ai-btn:hover {
+  background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold) 100%);
+  transform: translateY(-2px);
+}
+.ai-btn:disabled { background: #c0c0c0; cursor: not-allowed; }
+.ai-response {
+  background: linear-gradient(135deg, rgba(212, 165, 116, 0.08) 0%, rgba(74, 124, 124, 0.05) 100%);
+  border: 1px solid var(--gold);
+  border-radius: 4px;
+  padding: 12px;
+  font-size: 11px;
+  line-height: 1.7;
+  color: var(--text-dark);
+  max-height: 180px;
+  overflow-y: auto;
+  display: none;
+  margin-bottom: 12px;
+}
+.ai-response.active { display: block; animation: slideDown 0.4s ease; }
+@keyframes slideDown { from { opacity: 0; transform: translateY(-12px); } to { opacity: 1; transform: translateY(0); } }
+.ai-response h4 { color: var(--gold-dark); font-size: 11px; font-weight: 600; margin-bottom: 8px; }
+.ai-response ul { margin-left: 16px; }
+.ai-response li { margin-bottom: 5px; }
+.canvas-input {
+  width: 100%;
+  flex: 1;
+  padding: 12px;
+  border: 1px solid var(--gold);
+  border-radius: 4px;
+  font-family: 'Lora', serif;
+  font-size: 12px;
+  min-height: 100px;
+  background: white;
+  color: var(--text-dark);
+}
+.canvas-input:focus {
+  outline: none;
+  border-color: var(--gold-light);
+  box-shadow: 0 0 0 4px rgba(212, 165, 116, 0.15);
+}
+.canvas-section:nth-child(1) { grid-column: 1; grid-row: 1; }
+.canvas-section:nth-child(2) { grid-column: 2; grid-row: 1; }
+.canvas-section:nth-child(3) { grid-column: 4; grid-row: 1; }
+.canvas-section:nth-child(4) { grid-column: 5; grid-row: 1; }
+.canvas-section:nth-child(5) { grid-column: 1; grid-row: 2; }
+.canvas-section:nth-child(6) { grid-column: 3; grid-row: 2; }
+.canvas-section:nth-child(7) { grid-column: 5; grid-row: 2; }
+.canvas-section:nth-child(8) { grid-column: 1 / 3; grid-row: 3; }
+.canvas-section:nth-child(9) { grid-column: 3; grid-row: 3; }
+.canvas-section:nth-child(10) { grid-column: 4 / 6; grid-row: 3; }
+.modal {
+  display: none;
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: rgba(26, 20, 16, 0.6);
+  z-index: 1000;
+  justify-content: center;
+  align-items: center;
+  backdrop-filter: blur(4px);
+}
+.modal.active { display: flex; }
+.modal-content {
+  background: linear-gradient(135deg, var(--cream-light) 0%, white 100%);
+  border-radius: 8px;
+  padding: 40px;
+  max-width: 420px;
+  width: 90%;
+  box-shadow: 0 30px 60px rgba(26, 20, 16, 0.3);
+  border: 2px solid var(--gold);
+}
+.modal-content h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: 24px;
+  font-weight: 700;
+  margin-bottom: 16px;
+  color: var(--primary-navy);
+}
+.modal-content p { color: var(--text-light); margin-bottom: 24px; font-size: 13px; }
+.modal-buttons { display: flex; gap: 12px; }
+.modal-buttons button {
+  flex: 1;
+  padding: 12px;
+  border: 2px solid var(--gold);
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 12px;
+  text-transform: uppercase;
+  font-family: 'Lora', serif;
+}
+.modal-buttons .confirm {
+  background: var(--gold);
+  color: var(--primary-navy);
+}
+.modal-buttons .cancel {
+  background: transparent;
+  color: var(--text-dark);
+}
+.toast {
+  display: none;
+  position: fixed;
+  bottom: 32px; right: 32px;
+  background: linear-gradient(135deg, var(--primary-navy) 0%, var(--secondary-dark) 100%);
+  color: var(--cream);
+  padding: 16px 24px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  z-index: 2000;
+  border: 1px solid var(--gold);
+}
+.toast.active { display: block; }
+@media (max-width: 768px) {
+  .canvas { grid-template-columns: 1fr; }
+  .canvas-section { grid-column: auto !important; grid-row: auto !important; }
+  .mls-filters { grid-template-columns: 1fr; }
+  .header { flex-direction: column; }
+  .selected-prop-grid { grid-template-columns: repeat(2, 1fr); }
+  .comps-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="app-container">
+  <div class="header">
+    <div class="header-left">
+      <div class="logo-section">
+        <div class="logo">Strategic Property <span class="logo-accent">Analysis</span></div>
+      </div>
+      <div class="selected-prop selected-prop-hidden" id="selectedPropDisplay">
+        <h3>📍 Selected Property</h3>
+        <div class="selected-prop-address" id="selectedPropAddress"></div>
+        <div class="selected-prop-grid" id="selectedPropGrid"></div>
+      </div>
+    </div>
+    <div class="header-right">
+      <button class="btn-header" id="exportBtn">↓ Export</button>
+      <button class="btn-header primary" id="resetBtn">Reset</button>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Select Your Profile</div>
+    <div class="section-grid">
+      <div class="form-group">
+        <label class="form-label">Who Are You?</label>
+        <select id="userRole" class="form-control" onchange="updateProfile()">
+          <option value="">Choose your role...</option>
+          <option value="agent">Real Estate Agent</option>
+          <option value="broker">Broker / Team Lead</option>
+          <option value="investor">Real Estate Investor</option>
+          <option value="developer">Developer</option>
+          <option value="flipper">House Flipper</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Investment Strategy</label>
+        <select id="investmentStrategy" class="form-control" onchange="updateProfile()">
+          <option value="">Auto-Detect (Based on Property)</option>
+          <option value="buy-hold">Buy & Hold - Long-term Rental</option>
+          <option value="flip">Flip - Quick Renovation & Resale</option>
+          <option value="wholesale">Wholesale - Find & Assign Deals</option>
+          <option value="value-add">Value-Add - Improve & Refinance</option>
+          <option value="development">Development - Land/Entitlements</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="mls-section">
+    <div class="mls-title">📋 Fort Worth MLS Properties</div>
+    
+    <div class="mls-top">
+      <div class="mls-upload">
+        <label class="mls-upload-label">
+          <input type="file" id="mlsFile" accept=".csv" onchange="handleMlsUpload()" />
+          📤 Upload MLS CSV
+        </label>
+      </div>
+      <div style="color: var(--text-light); font-size: 12px;">
+        <span id="loadedCount">0 properties loaded</span>
+      </div>
+    </div>
+
+    <div class="mls-filters">
+      <input type="text" id="addressSearch" class="filter-input" placeholder="🔍 Search address or ZIP..." onkeyup="filterMLS()">
+      <select id="typeFilter" class="filter-input" onchange="filterMLS()">
+        <option value="">All Property Types</option>
+        <option value="Single Family">Single Family</option>
+        <option value="Condo">Condo</option>
+        <option value="Townhouse">Townhouse</option>
+        <option value="Apartment">Apartment</option>
+        <option value="Land">Land</option>
+        <option value="Commercial">Commercial</option>
+      </select>
+      <input type="number" id="bedsMin" class="filter-input" placeholder="Min Beds" onchange="filterMLS()">
+      <input type="number" id="bathsMin" class="filter-input" placeholder="Min Baths" onchange="filterMLS()">
+      <input type="number" id="priceMin" class="filter-input" placeholder="Min $" onchange="filterMLS()">
+      <input type="number" id="priceMax" class="filter-input" placeholder="Max $" onchange="filterMLS()">
+      <button class="btn-header" onclick="clearFilters()">Clear Filters</button>
+    </div>
+
+    <div class="mls-results" id="mlsResults">
+      <div class="mls-empty">Upload an MLS CSV file to get started</div>
+    </div>
+  </div>
+
+  <!-- COMPARABLE SALES SECTION -->
+  <div class="comps-section">
+    <div class="comps-title">💎 Comparable Sales (Market Analysis)</div>
+    <div class="comps-subtitle">Similar properties sold in the same area - Use for pricing strategy</div>
+    
+    <div class="comps-message" id="compsMessage">
+      👉 Select a property from the MLS list above to see comparable sales in that ZIP code
+    </div>
+
+    <div class="comps-grid" id="compsGrid"></div>
+
+    <div class="market-summary" id="marketSummary" style="display: none;">
+      <div class="summary-title">📊 Market Summary</div>
+      <div class="summary-grid" id="summaryGrid"></div>
+    </div>
+  </div>
+
+  <div class="main-content">
+    <div class="canvas-header">
+      <h2 class="canvas-title">StratProp Canvas</h2>
+      <p class="canvas-subtitle">Strategy Customized for Your Profile</p>
+    </div>
+
+    <div class="canvas" id="bmc">
+      <div class="canvas-section">
+        <div class="section-icon">🤝</div>
+        <div class="section-name">Key Partners</div>
+        <div class="section-content">
+          <button class="ai-btn" onclick="generateInsight(0)">✨ Generate</button>
+          <div class="ai-response" id="response-0"><h4>Insight</h4><div id="response-content-0"></div></div>
+          <textarea class="canvas-input" id="input-0" placeholder="Who helps make this work?"></textarea>
+        </div>
+      </div>
+      <div class="canvas-section">
+        <div class="section-icon">⚙️</div>
+        <div class="section-name">Key Activities</div>
+        <div class="section-content">
+          <button class="ai-btn" onclick="generateInsight(1)">✨ Generate</button>
+          <div class="ai-response" id="response-1"><h4>Insight</h4><div id="response-content-1"></div></div>
+          <textarea class="canvas-input" id="input-1" placeholder="What must we do daily?"></textarea>
+        </div>
+      </div>
+      <div class="canvas-section">
+        <div class="section-icon">💎</div>
+        <div class="section-name">Value Proposition</div>
+        <div class="section-content">
+          <button class="ai-btn" onclick="generateInsight(2)">✨ Generate</button>
+          <div class="ai-response" id="response-2"><h4>Insight</h4><div id="response-content-2"></div></div>
+          <textarea class="canvas-input" id="input-2" placeholder="Why choose us?"></textarea>
+        </div>
+      </div>
+      <div class="canvas-section">
+        <div class="section-icon">💬</div>
+        <div class="section-name">Relationships</div>
+        <div class="section-content">
+          <button class="ai-btn" onclick="generateInsight(3)">✨ Generate</button>
+          <div class="ai-response" id="response-3"><h4>Insight</h4><div id="response-content-3"></div></div>
+          <textarea class="canvas-input" id="input-3" placeholder="How do we engage?"></textarea>
+        </div>
+      </div>
+      <div class="canvas-section">
+        <div class="section-icon">💰</div>
+        <div class="section-name">Key Resources</div>
+        <div class="section-content">
+          <button class="ai-btn" onclick="generateInsight(4)">✨ Generate</button>
+          <div class="ai-response" id="response-4"><h4>Insight</h4><div id="response-content-4"></div></div>
+          <textarea class="canvas-input" id="input-4" placeholder="What do we need?"></textarea>
+        </div>
+      </div>
+      <div class="canvas-section">
+        <div class="section-icon">👥</div>
+        <div class="section-name">Customers</div>
+        <div class="section-content">
+          <button class="ai-btn" onclick="generateInsight(5)">✨ Generate</button>
+          <div class="ai-response" id="response-5"><h4>Insight</h4><div id="response-content-5"></div></div>
+          <textarea class="canvas-input" id="input-5" placeholder="Who are we serving?"></textarea>
+        </div>
+      </div>
+      <div class="canvas-section">
+        <div class="section-icon">📢</div>
+        <div class="section-name">Channels</div>
+        <div class="section-content">
+          <button class="ai-btn" onclick="generateInsight(6)">✨ Generate</button>
+          <div class="ai-response" id="response-6"><h4>Insight</h4><div id="response-content-6"></div></div>
+          <textarea class="canvas-input" id="input-6" placeholder="How do they find us?"></textarea>
+        </div>
+      </div>
+      <div class="canvas-section">
+        <div class="section-icon">💸</div>
+        <div class="section-name">Costs</div>
+        <div class="section-content">
+          <button class="ai-btn" onclick="generateInsight(7)">✨ Generate</button>
+          <div class="ai-response" id="response-7"><h4>Insight</h4><div id="response-content-7"></div></div>
+          <textarea class="canvas-input" id="input-7" placeholder="What are our main expenses?"></textarea>
+        </div>
+      </div>
+      <div class="canvas-section">
+        <div class="section-icon">💵</div>
+        <div class="section-name">Revenue</div>
+        <div class="section-content">
+          <button class="ai-btn" onclick="generateInsight(8)">✨ Generate</button>
+          <div class="ai-response" id="response-8"><h4>Insight</h4><div id="response-content-8"></div></div>
+          <textarea class="canvas-input" id="input-8" placeholder="How do we make money?"></textarea>
+        </div>
+      </div>
+      <div class="canvas-section">
+        <div class="section-icon">🎯</div>
+        <div class="section-name">Acquisition</div>
+        <div class="section-content">
+          <button class="ai-btn" onclick="generateInsight(9)">✨ Generate</button>
+          <div class="ai-response" id="response-9"><h4>Insight</h4><div id="response-content-9"></div></div>
+          <textarea class="canvas-input" id="input-9" placeholder="Customer acquisition cost?"></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="resetModal">
+  <div class="modal-content">
+    <h2>Clear Canvas?</h2>
+    <p>This will erase all your work and reset the selected property. This action cannot be undone.</p>
+    <div class="modal-buttons">
+      <button class="cancel" onclick="closeResetModal()">Cancel</button>
+      <button class="confirm" onclick="confirmReset()">Clear All</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// STATE
+let mlsData = [];
+let selectedProperty = null;
+let userRole = '';
+let investmentStrategy = '';
+
+const sectionNames = ['Key Partners', 'Key Activities', 'Value Proposition', 'Customer Relationships', 'Key Resources', 'Customer Segments', 'Channels', 'Cost Structure', 'Revenue Streams', 'Customer Acquisition'];
+
+// COMPARABLE SALES FUNCTION
+function displayComps() {
+  if (!selectedProperty) {
+    document.getElementById('compsMessage').style.display = 'block';
+    document.getElementById('compsGrid').innerHTML = '';
+    document.getElementById('marketSummary').style.display = 'none';
+    return;
+  }
+
+  const selectedZip = selectedProperty.ZIP;
+  const selectedType = selectedProperty.PropertyType;
+  
+  // Find comparable properties (same ZIP, similar type)
+  const comps = mlsData.filter(prop => 
+    prop.ZIP === selectedZip && 
+    prop.PropertyType === selectedType &&
+    prop['MLS#'] !== selectedProperty['MLS#']
+  ).slice(0, 6); // Show top 6 comps
+
+  const compsGrid = document.getElementById('compsGrid');
+  compsGrid.innerHTML = '';
+  document.getElementById('compsMessage').style.display = 'none';
+
+  if (comps.length === 0) {
+    document.getElementById('compsMessage').innerHTML = `📊 No comparable sales found in ${selectedZip} for ${selectedType} properties. Expand your search or adjust filters.`;
+    document.getElementById('compsMessage').style.display = 'block';
+    document.getElementById('marketSummary').style.display = 'none';
+    return;
+  }
+
+  // Display comp cards
+  comps.forEach(comp => {
+    const price = parseInt((comp.Price || '0').replace(/[$,]/g, '')) || 0;
+    const formattedPrice = price > 0 ? '$' + price.toLocaleString() : 'N/A';
+    const selectedPrice = parseInt((selectedProperty.Price || '0').replace(/[$,]/g, '')) || 0;
+    const pricePerSqft = comp.SqFt ? Math.floor(price / parseInt(comp.SqFt)) : 'N/A';
+    const priceDiff = selectedPrice && price ? (((price - selectedPrice) / selectedPrice) * 100).toFixed(1) : 'N/A';
+
+    const card = document.createElement('div');
+    card.className = 'comp-card';
+    card.innerHTML = `
+      <div class="comp-address">${comp.Address}</div>
+      <div class="comp-row">
+        <span class="comp-label">Beds/Baths:</span>
+        <span class="comp-value">${comp.Beds}/${comp.Baths}</span>
+      </div>
+      <div class="comp-row">
+        <span class="comp-label">SqFt:</span>
+        <span class="comp-value">${comp.SqFt || 'N/A'}</span>
+      </div>
+      <div class="comp-row">
+        <span class="comp-label">Days on Market:</span>
+        <span class="comp-value">${comp.DaysOnMarket || 'N/A'}</span>
+      </div>
+      <div class="comp-row">
+        <span class="comp-label">Status:</span>
+        <span class="comp-value">${comp.Status || 'N/A'}</span>
+      </div>
+      <div class="comp-row">
+        <span class="comp-label">Price/SqFt:</span>
+        <span class="comp-value">$${pricePerSqft}</span>
+      </div>
+      <div class="comp-price">${formattedPrice}</div>
+      ${priceDiff !== 'N/A' ? `<div style="font-size: 11px; color: ${priceDiff > 0 ? '#e74c3c' : '#27ae60'}; text-align: center; margin-top: 8px;">${priceDiff > 0 ? '+' : ''}${priceDiff}% vs selected</div>` : ''}
+    `;
+    compsGrid.appendChild(card);
+  });
+
+  // Calculate and display market summary
+  const avgPrice = Math.floor(comps.reduce((sum, c) => sum + (parseInt((c.Price || '0').replace(/[$,]/g, '')) || 0), 0) / comps.length);
+  const avgDays = Math.floor(comps.reduce((sum, c) => sum + (parseInt(c.DaysOnMarket) || 0), 0) / comps.length);
+  const avgSqft = Math.floor(comps.reduce((sum, c) => sum + (parseInt(c.SqFt) || 0), 0) / comps.length);
+  const avgPricePerSqft = Math.floor(avgPrice / avgSqft);
+  
+  const selectedPrice = parseInt((selectedProperty.Price || '0').replace(/[$,]/g, '')) || 0;
+  const pricingStrategy = selectedPrice > avgPrice ? 'Premium positioning' : selectedPrice < avgPrice ? 'Competitive value' : 'At market';
+
+  document.getElementById('marketSummary').style.display = 'block';
+  document.getElementById('summaryGrid').innerHTML = `
+    <div class="summary-item">
+      <div class="summary-label">Avg Price (Comps)</div>
+      <div class="summary-value">$${avgPrice.toLocaleString()}</div>
+    </div>
+    <div class="summary-item">
+      <div class="summary-label">Avg Days on Market</div>
+      <div class="summary-value">${avgDays} days</div>
+    </div>
+    <div class="summary-item">
+      <div class="summary-label">Avg Price/SqFt</div>
+      <div class="summary-value">$${avgPricePerSqft}</div>
+    </div>
+    <div class="summary-item">
+      <div class="summary-label">Your Position</div>
+      <div class="summary-value">${pricingStrategy}</div>
+    </div>
+  `;
+}
+
+// PROPERTY-SPECIFIC INSIGHT GENERATOR
+function generatePropertyInsights(section) {
+  if (!selectedProperty) {
+    return ['❌ Select a property first'];
+  }
+
+  const price = parseInt((selectedProperty.Price || '0').replace(/[$,]/g, '')) || 0;
+  const beds = parseInt(selectedProperty.Beds) || 0;
+  const baths = parseInt(selectedProperty.Baths) || 0;
+  const daysOnMarket = parseInt(selectedProperty.DaysOnMarket) || 0;
+  const propType = selectedProperty.PropertyType || '';
+  const sqft = parseInt(selectedProperty.SqFt) || 0;
+  const address = selectedProperty.Address || 'This property';
+  const zip = selectedProperty.ZIP || '';
+
+  // Determine property strategy (auto-detect if not specified)
+  let strategy = investmentStrategy;
+  if (!strategy) {
+    if (propType.includes('Single Family') || propType.includes('Townhouse')) {
+      if (price < 300000 && beds <= 3) strategy = 'flip';
+      else if (daysOnMarket > 60) strategy = 'wholesale';
+      else if (beds >= 4) strategy = 'buy-hold';
+      else strategy = 'buy-hold';
+    } else if (propType.includes('Land')) {
+      strategy = 'development';
+    } else if (propType.includes('Apartment') || propType.includes('Multi')) {
+      strategy = 'buy-hold';
+    } else {
+      strategy = 'buy-hold';
+    }
+  }
+
+  const insights = {
+    agent: {
+      'Key Partners': [
+        `• Lender partnerships - crucial for ${address}'s buyer pool (${price.toLocaleString()} price point)`,
+        `• Inspectors familiar with ${zip} area market`,
+        `• Title companies for fast closing in competitive market`,
+        `• Contractors for staging this ${beds}bd/${baths}ba property`
+      ],
+      'Key Activities': [
+        `• Market ${address} across MLS + digital platforms`,
+        `• Target buyers for ${beds}-bed homes in $${(price/1000).toFixed(0)}K range`,
+        `• Coordinate showing schedule - property been on market ${daysOnMarket} days`,
+        `• Close transaction within 30-45 days typical for this price point`
+      ],
+      'Value Proposition': [
+        `• Position ${address} as strong value in ${zip} ZIP`,
+        `• Highlight ${sqft}sqft of living space for ${price.toLocaleString()}`,
+        `• ${daysOnMarket} days suggests room for negotiation`,
+        `• Market appreciation in this zip code: 3-4% annually`
+      ],
+      'Customer Relationships': [
+        `• Weekly updates for ${address} showing activity`,
+        `• Quick response - other agents showing, ${daysOnMarket} days on market`,
+        `• Post-sale support for buyer financing on ${price.toLocaleString()} property`,
+        `• Referrals from satisfied clients in ${zip} area`
+      ],
+      'Key Resources': [
+        `• Comps for ${address} - ${beds}bd homes in ${price/1000}K range`,
+        `• Digital marketing budget: $500-1000 for this listing`,
+        `• Photography/video - highlight the ${sqft}sqft space`,
+        `• Network of agents familiar with ${zip} market trends`
+      ],
+      'Customer Segments': [
+        `• First-time buyers: ${price.toLocaleString()} is entry point for area`,
+        `• Move-up buyers looking for ${beds}+ bedrooms`,
+        `• Investors interested in ${propType} at this price`,
+        `• Out-of-state relocations to ${zip} area`
+      ],
+      'Channels': [
+        `• MLS listing (featured on major portals for ${price.toLocaleString()} properties)`,
+        `• Social media targeting: demographics in ${zip}`,
+        `• Open houses - key for ${daysOnMarket}-day market`,
+        `• Agent referral network in this price segment`
+      ],
+      'Cost Structure': [
+        `• MLS/marketing: $500-800 for ${beds}-bed property`,
+        `• Photography/staging: $400-600 (important at ${price.toLocaleString()})`,
+        `• CRM system: $100-200/month`,
+        `• Transaction costs: ~${(price * 0.02).toLocaleString()} (2% splits)`
+      ],
+      'Revenue Streams': [
+        `• Commission on $${price.toLocaleString()} sale = $${(price * 0.025).toLocaleString()} (buyer side)`,
+        `• Average at this price point: 2.5-3%`,
+        `• Target 4-6 sales monthly at $${price.toLocaleString()} average`,
+        `• Annual revenue potential: $${(price * 0.025 * 5 * 12).toLocaleString()}`
+      ],
+      'Customer Acquisition': [
+        `• Digital ads targeting ${zip} area: $30-50 per lead`,
+        `• Open house + sign: $200-300 per showing`,
+        `• Cost per deal at ${price.toLocaleString()}: ~$2000-3000`,
+        `• Repeat clients save acquisition costs 50%`
+      ]
+    },
+    investor: {
+      'Key Partners': [
+        `• Lenders: ${price.toLocaleString()} property requires ${Math.floor(price * 0.25).toLocaleString()} down (25% for ${strategy})`,
+        `• Contractors for ${beds}-room rehab if needed`,
+        `• Property manager if rental model (${propType})`,
+        `• Title companies familiar with investment purchases`
+      ],
+      'Key Activities': [
+        `• Analyze ROI: ${price.toLocaleString()} purchase in ${zip} (Strategy: ${strategy})`,
+        `• Inspect ${sqft}sqft property for rehab needs`,
+        `• Get appraisal for ${price.toLocaleString()} property`,
+        `• ${daysOnMarket} days on market = negotiation opportunity`
+      ],
+      'Value Proposition': [
+        `• Property strategy: ${strategy}`,
+        `• Target rent: ~${Math.floor(price * 0.008).toLocaleString()}/month (${propType})`,
+        `• Appreciation potential: 3-5% in ${zip} area annually`,
+        `• Cash flow: ${beds}bd/${baths}ba ${propType} in $${(price/1000).toFixed(0)}K range`
+      ],
+      'Customer Relationships': [
+        `• Lender communication for ${price.toLocaleString()} loan`,
+        `• Tenant screening system for rental model`,
+        `• Property manager updates (if multi-unit)`,
+        `• Network with other ${propType} investors`
+      ],
+      'Key Resources': [
+        `• Capital: ${Math.floor(price * 0.25).toLocaleString()} down + ${Math.floor(price * 0.15).toLocaleString()} rehab reserve`,
+        `• Contractor network for ${beds}bd renovation`,
+        `• Loan approval for ${price.toLocaleString()} purchase`,
+        `• Market analysis tools for ${zip} trends`
+      ],
+      'Customer Segments': [
+        `• Tenants for ${beds}-bed rental property`,
+        `• Future buyers at exit (${strategy} model)`,
+        `• Partnership investors for syndication`,
+        `• Institutional buyers for bulk portfolio sales`
+      ],
+      'Channels': [
+        `• Off-market deals in ${zip} area`,
+        `• MLS search for value properties (${daysOnMarket} days suggests room)`,
+        `• Wholesaler networks`,
+        `• Institutional capital partners`
+      ],
+      'Cost Structure': [
+        `• Purchase: $${price.toLocaleString()}`,
+        `• Rehab (if needed): ~$${Math.floor(price * 0.15).toLocaleString()} (15% of value)`,
+        `• Holding cost: ~$${Math.floor(price * 0.01).toLocaleString()}/year`,
+        `• Exit: ~$${Math.floor(price * 0.07).toLocaleString()} (7% closing costs)`
+      ],
+      'Revenue Streams': [
+        `• Strategy: ${strategy}`,
+        `• Monthly rent (rental model): $${Math.floor(price * 0.008).toLocaleString()}`,
+        `• Flip profit (${daysOnMarket} days suggests discount): $${Math.floor(price * 0.20).toLocaleString()} (20%)`,
+        `• Annual cash flow: ~$${Math.floor(price * 0.008 * 12 * 0.7).toLocaleString()} (after expenses)`
+      ],
+      'Customer Acquisition': [
+        `• Deal sourcing in ${zip}: $500-2000 per deal`,
+        `• Inspection/analysis: $1500-3000`,
+        `• Marketing for sale/rent: $1000-2000`,
+        `• Total acquisition: 2-3% of $${price.toLocaleString()}`
+      ]
+    },
+    flipper: {
+      'Key Partners': [
+        `• Hard money lender for ${price.toLocaleString()} flip (${daysOnMarket} days = opportunity)`,
+        `• General contractor for ${beds}bd/${baths}ba rehab`,
+        `• Title company for quick closing on ${address}`,
+        `• End buyers in ${zip} area market`
+      ],
+      'Key Activities': [
+        `• Execute quick rehab: ${sqft}sqft property (Strategy: ${strategy})`,
+        `• Target flip timeline: 6-12 months for budget flip`,
+        `• Manage costs on ${beds}-room renovation`,
+        `• Market for exit in ${zip} market`
+      ],
+      'Value Proposition': [
+        `• Strategy: ${strategy} flip`,
+        `• Property: $${price.toLocaleString()} + ${Math.floor(price * 0.20).toLocaleString()} rehab`,
+        `• After-Repair-Value: ~$${Math.floor(price * 1.30).toLocaleString()}`,
+        `• Target profit: ${Math.floor(price * 0.20 / price * 100)}% ROI`
+      ],
+      'Customer Relationships': [
+        `• Hard money lender: ${price.toLocaleString()} facility`,
+        `• Contractor relationship for ${beds}bd renovation`,
+        `• Wholesale buyer network in ${zip}`,
+        `• End buyers: families seeking ${beds}bd homes`
+      ],
+      'Key Resources': [
+        `• Hard money capital for ${price.toLocaleString()} + ${Math.floor(price * 0.20).toLocaleString()} rehab`,
+        `• Trusted contractor for ${sqft}sqft project`,
+        `• ${daysOnMarket} days on market = negotiation leverage`,
+        `• Marketing budget for quick exit`
+      ],
+      'Customer Segments': [
+        `• Owner-occupants for final sale`,
+        `• Other investors seeking deals`,
+        `• Families moving to ${zip}`,
+        `• Wholesale buyers in area`
+      ],
+      'Channels': [
+        `• Wholesaler networks spotting ${strategy} opportunities`,
+        `• MLS (${daysOnMarket} days indicates slow sale)`,
+        `• Auction platforms`,
+        `• Direct seller negotiations`
+      ],
+      'Cost Structure': [
+        `• Purchase: $${price.toLocaleString()} (${daysOnMarket} days = negotiate down 5-10%)`,
+        `• Rehab: $${Math.floor(price * 0.20).toLocaleString()} for ${beds}bd/${baths}ba`,
+        `• Holding: ${Math.floor(6/12 * price * 0.01).toLocaleString()} (6-month flip)`,
+        `• Exit: ${Math.floor(price * 0.08).toLocaleString()} (8% selling costs)`
+      ],
+      'Revenue Streams': [
+        `• Target sale price: $${Math.floor(price * 1.30).toLocaleString()}`,
+        `• Gross profit: $${Math.floor(price * 1.30 - price - price * 0.20 - Math.floor(price * 0.08)).toLocaleString()}`,
+        `• Timeline: 6-12 months for ${strategy}`,
+        `• ROI: ~${Math.floor(price * 0.20 / price * 100)}% annualized`
+      ],
+      'Customer Acquisition': [
+        `• Sourcing deals: $2000-5000 per deal`,
+        `• Inspection: $1000-1500`,
+        `• Marketing for exit: $1000-3000`,
+        `• Total acquisition cost: 3-5% of project`
+      ]
+    }
+  };
+
+  return insights[userRole]?.[section] || [`No insights available for ${section}`];
+}
+
+function updateProfile() {
+  userRole = document.getElementById('userRole').value;
+  investmentStrategy = document.getElementById('investmentStrategy').value;
+  document.querySelectorAll('.ai-response').forEach(r => r.classList.remove('active'));
+  localStorage.setItem('userRole', userRole);
+  localStorage.setItem('investmentStrategy', investmentStrategy);
+}
+
+function generateInsight(idx) {
+  if (!userRole) {
+    showToast('Select your role first', 'error');
+    return;
+  }
+
+  if (!selectedProperty) {
+    showToast('Select a property first', 'error');
+    return;
+  }
+
+  const btn = event.target;
+  const resp = document.getElementById(`response-${idx}`);
+  const content = document.getElementById(`response-content-${idx}`);
+
+  btn.disabled = true;
+  btn.textContent = '⏳ Analyzing...';
+
+  setTimeout(() => {
+    const section = sectionNames[idx];
+    const insightArray = generatePropertyInsights(section);
+    
+    if (!insightArray || insightArray.length === 0) {
+      content.innerHTML = '<span style="color:#e74c3c;">Unable to generate insights</span>';
+      resp.classList.add('active');
+      btn.disabled = false;
+      btn.textContent = '✨ Generate';
+      return;
+    }
+
+    let html = '<ul>';
+    insightArray.forEach(item => html += '<li>' + item + '</li>');
+    html += '</ul>';
+    content.innerHTML = html;
+    resp.classList.add('active');
+    btn.disabled = false;
+    btn.textContent = '✨ Generate';
+  }, 600);
+}
+
+function handleMlsUpload() {
+  const file = document.getElementById('mlsFile').files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = function(event) {
+    try {
+      const lines = event.target.result.trim().split('\n');
+      const headers = lines[0].split(',').map(h => h.trim());
+      
+      mlsData = [];
+      for (let i = 1; i < lines.length; i++) {
+        if (!lines[i].trim()) continue;
+        const values = lines[i].split(',').map(v => v.trim());
+        const obj = {};
+        headers.forEach((h, idx) => obj[h] = values[idx] || '');
+        mlsData.push(obj);
+      }
+      
+      document.getElementById('loadedCount').textContent = mlsData.length + ' properties loaded';
+      displayMLS();
+      showToast(`✅ Loaded ${mlsData.length} properties`, 'success');
+    } catch (error) {
+      showToast('Error parsing CSV', 'error');
+      console.error(error);
+    }
+  };
+  reader.readAsText(file);
+}
+
+function displayMLS() {
+  const results = document.getElementById('mlsResults');
+  results.innerHTML = '';
+
+  if (mlsData.length === 0) {
+    results.innerHTML = '<div class="mls-empty">No properties loaded</div>';
+    return;
+  }
+
+  mlsData.forEach((prop, idx) => {
+    const item = document.createElement('div');
+    item.className = 'mls-item';
+    item.setAttribute('data-index', idx);
+    item.setAttribute('data-address', (prop.Address || '').toLowerCase());
+    item.setAttribute('data-type', prop.PropertyType || '');
+    item.setAttribute('data-beds', parseInt(prop.Beds) || 0);
+    item.setAttribute('data-baths', parseInt(prop.Baths) || 0);
+    item.setAttribute('data-price', parseInt((prop.Price || '0').replace(/[$,]/g, '')) || 0);
+    item.setAttribute('data-zip', prop.ZIP || '');
+
+    if (selectedProperty && selectedProperty['MLS#'] === prop['MLS#']) {
+      item.classList.add('selected');
+    }
+
+    item.onclick = function() {
+      selectedProperty = prop;
+      document.querySelectorAll('.mls-item').forEach(i => i.classList.remove('selected'));
+      item.classList.add('selected');
+      updateSelectedDisplay();
+      displayComps();
+      document.querySelectorAll('.ai-response').forEach(r => r.classList.remove('active'));
+      showToast(`✅ ${prop.Address}`, 'success');
+    };
+
+    const price = parseInt((prop.Price || '0').replace(/[$,]/g, '')) || 0;
+    const formatted = price > 0 ? '$' + price.toLocaleString() : 'N/A';
+
+    item.innerHTML = `
+      <div class="mls-item-left">
+        <div class="mls-item-address">${prop.Address || 'N/A'}</div>
+        <div class="mls-item-details">
+          <span>${prop.Beds || 'N/A'}bd</span>
+          <span>${prop.Baths || 'N/A'}ba</span>
+          <span>${prop.ZIP || 'N/A'}</span>
+        </div>
+      </div>
+      <div class="mls-item-right">
+        <div class="mls-item-price">${formatted}</div>
+        <div class="mls-item-type">${prop.PropertyType || 'N/A'}</div>
+      </div>
+    `;
+    results.appendChild(item);
+  });
+}
+
+function updateSelectedDisplay() {
+  const display = document.getElementById('selectedPropDisplay');
+  const address = document.getElementById('selectedPropAddress');
+  const grid = document.getElementById('selectedPropGrid');
+  
+  if (!selectedProperty) {
+    display.classList.add('selected-prop-hidden');
+    return;
+  }
+
+  display.classList.remove('selected-prop-hidden');
+  address.textContent = selectedProperty.Address || 'N/A';
+
+  const specs = [
+    { label: 'Price', value: selectedProperty.Price || 'N/A' },
+    { label: 'Type', value: selectedProperty.PropertyType || 'N/A' },
+    { label: 'Beds', value: selectedProperty.Beds || 'N/A' },
+    { label: 'Baths', value: selectedProperty.Baths || 'N/A' },
+    { label: 'SqFt', value: selectedProperty.SqFt || 'N/A' },
+    { label: 'Year Built', value: selectedProperty.YearBuilt || 'N/A' },
+    { label: 'ZIP', value: selectedProperty.ZIP || 'N/A' },
+    { label: 'Status', value: selectedProperty.Status || 'N/A' },
+    { label: 'Days on Market', value: selectedProperty['DaysOnMarket'] || 'N/A' },
+    { label: 'List Agent', value: selectedProperty.ListAgent || 'N/A' }
+  ];
+
+  grid.innerHTML = specs.map(spec => `
+    <div class="selected-prop-item">
+      <div class="selected-prop-item-label">${spec.label}</div>
+      <div class="selected-prop-item-value">${spec.value}</div>
+    </div>
+  `).join('');
+}
+
+function filterMLS() {
+  const search = document.getElementById('addressSearch').value.toLowerCase();
+  const type = document.getElementById('typeFilter').value.toUpperCase();
+  const bedsMin = parseInt(document.getElementById('bedsMin').value) || 0;
+  const bathsMin = parseInt(document.getElementById('bathsMin').value) || 0;
+  const priceMin = parseInt(document.getElementById('priceMin').value) || 0;
+  const priceMax = parseInt(document.getElementById('priceMax').value) || 999999999;
+
+  document.querySelectorAll('.mls-item').forEach(item => {
+    const address = item.getAttribute('data-address');
+    const propType = item.getAttribute('data-type').toUpperCase();
+    const beds = parseInt(item.getAttribute('data-beds'));
+    const baths = parseInt(item.getAttribute('data-baths'));
+    const price = parseInt(item.getAttribute('data-price'));
+    const zip = item.getAttribute('data-zip');
+
+    let match = true;
+    if (search && !address.includes(search) && !zip.includes(search)) match = false;
+    if (type && !propType.includes(type)) match = false;
+    if (bedsMin > 0 && beds < bedsMin) match = false;
+    if (bathsMin > 0 && baths < bathsMin) match = false;
+    if (priceMin > 0 && price < priceMin) match = false;
+    if (price > priceMax) match = false;
+
+    item.style.display = match ? 'block' : 'none';
+  });
+}
+
+function clearFilters() {
+  document.getElementById('addressSearch').value = '';
+  document.getElementById('typeFilter').value = '';
+  document.getElementById('bedsMin').value = '';
+  document.getElementById('bathsMin').value = '';
+  document.getElementById('priceMin').value = '';
+  document.getElementById('priceMax').value = '';
+  displayMLS();
+}
+
+document.getElementById('resetBtn').addEventListener('click', () => {
+  document.getElementById('resetModal').classList.add('active');
+});
+
+function closeResetModal() {
+  document.getElementById('resetModal').classList.remove('active');
+}
+
+function confirmReset() {
+  document.querySelectorAll('.canvas-input').forEach(i => i.value = '');
+  document.querySelectorAll('.ai-response').forEach(r => r.classList.remove('active'));
+  document.querySelectorAll('.mls-item').forEach(i => i.classList.remove('selected'));
+  selectedProperty = null;
+  document.getElementById('selectedPropDisplay').classList.add('selected-prop-hidden');
+  displayComps();
+  closeResetModal();
+  showToast('Canvas cleared', 'success');
+}
+
+document.getElementById('exportBtn').addEventListener('click', () => {
+  if (!selectedProperty) {
+    showToast('Select a property first', 'error');
+    return;
+  }
+
+  let content = 'REAL ESTATE BMC\n' + '='.repeat(50) + '\n\n';
+  content += `Role: ${userRole}\nStrategy: ${investmentStrategy || 'Auto-Detect'}\n\n`;
+  content += `Property: ${selectedProperty.Address}\nPrice: ${selectedProperty.Price}\nType: ${selectedProperty.PropertyType}\nBeds: ${selectedProperty.Beds}\nBaths: ${selectedProperty.Baths}\nSqFt: ${selectedProperty.SqFt}\nYear Built: ${selectedProperty.YearBuilt}\nDays on Market: ${selectedProperty['DaysOnMarket']}\nStatus: ${selectedProperty.Status}\n\n`;
+  
+  document.querySelectorAll('.canvas-section').forEach((section, idx) => {
+    const title = sectionNames[idx];
+    const text = document.getElementById(`input-${idx}`).value || '(empty)';
+    content += `${title}\n${text}\n\n`;
+  });
+
+  const blob = new Blob([content], { type: 'text/plain' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `bmc-${selectedProperty.Address.replace(/[^a-z0-9]/gi, '-')}.txt`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+
+  showToast('Canvas exported!', 'success');
+});
+
+document.addEventListener('input', e => {
+  if (e.target.classList.contains('canvas-input')) {
+    localStorage.setItem(e.target.id, e.target.value);
+  }
+});
+
+function showToast(msg, type = 'success') {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.className = `toast active ${type}`;
+  setTimeout(() => toast.classList.remove('active'), 3000);
+}
+
+document.getElementById('resetModal').addEventListener('click', e => {
+  if (e.target === document.getElementById('resetModal')) closeResetModal();
+});
+
+// Load saved data
+userRole = localStorage.getItem('userRole') || '';
+investmentStrategy = localStorage.getItem('investmentStrategy') || '';
+if (userRole) document.getElementById('userRole').value = userRole;
+if (investmentStrategy) document.getElementById('investmentStrategy').value = investmentStrategy;
+document.querySelectorAll('.canvas-input').forEach(input => {
+  const saved = localStorage.getItem(input.id);
+  if (saved) input.value = saved;
+});
+</script>
+
+</body>
+</html>
